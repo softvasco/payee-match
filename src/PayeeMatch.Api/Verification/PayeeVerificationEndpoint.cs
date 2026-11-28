@@ -10,6 +10,8 @@ public static class PayeeVerificationEndpoint
     public const string RequestIdHeader = "X-Request-ID";
     public const string RequestTimestampHeader = "X-Request-Timestamp";
     public const string ResponseTimestampHeader = "X-Response-Timestamp";
+    public const string NameCheck = "name";
+    public const string CodeCheck = "code";
 
     public static IEndpointRouteBuilder MapPayeeVerification(this IEndpointRouteBuilder endpoints)
     {
@@ -25,6 +27,7 @@ public static class PayeeVerificationEndpoint
         IAccountDirectory directory,
         DecisionEngine engine,
         TimeProvider time,
+        VerificationMetrics metrics,
         CancellationToken cancellationToken)
     {
         var headers = context.Response.Headers;
@@ -61,7 +64,10 @@ public static class PayeeVerificationEndpoint
         var hasCode = party.Identification is not null;
         if (party.Name is { } name && !hasCode)
         {
-            return Results.Ok(VerifyName(name, await directory.FindAsync(iban, cancellationToken), engine));
+            var named = await directory.FindAsync(iban, cancellationToken);
+            var started = time.GetTimestamp();
+            var answer = VerifyName(name, named, engine);
+            return Answered(metrics, NameCheck, answer, answer.PartyNameMatch!, time.GetElapsedTime(started));
         }
 
         if (party.Name is not null)
@@ -80,7 +86,18 @@ public static class PayeeVerificationEndpoint
             return Invalid("party.identification.organisationId.lei is not a valid LEI.");
         }
 
-        return Results.Ok(VerifyCode(lei, await directory.FindAsync(iban, cancellationToken)));
+        var account = await directory.FindAsync(iban, cancellationToken);
+        var codeStarted = time.GetTimestamp();
+        var codeAnswer = VerifyCode(lei, account);
+        return Answered(metrics, CodeCheck, codeAnswer, codeAnswer.PartyIdMatch!, time.GetElapsedTime(codeStarted));
+    }
+
+    private static IResult Answered(
+        VerificationMetrics metrics, string check, PayeeVerificationResponse answer, string outcome, TimeSpan matching)
+    {
+        metrics.Matched(check, matching);
+        metrics.Answered(check, outcome);
+        return Results.Ok(answer);
     }
 
     private static IResult? InvalidBic(Agent? agent, string field) =>
