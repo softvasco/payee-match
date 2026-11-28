@@ -9,6 +9,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(new DecisionEngine());
+builder.Services.AddSingleton<VerificationMetrics>();
 
 // a bank registers its own directory; without one every check answers NOAP
 builder.Services.TryAddSingleton<IAccountDirectory>(new InMemoryAccountDirectory([]));
