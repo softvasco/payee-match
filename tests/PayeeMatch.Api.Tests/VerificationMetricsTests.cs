@@ -15,6 +15,7 @@ public sealed class VerificationMetricsTests : IDisposable
     private const string PersonIban = "DE89370400440532013000";
     private const string UnknownIban = "BE68539007547034";
 
+    private readonly WebApplicationFactory<Program> _baseFactory = new();
     private readonly WebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
     private readonly MetricCollector<long> _verifications;
@@ -22,7 +23,7 @@ public sealed class VerificationMetricsTests : IDisposable
 
     public VerificationMetricsTests()
     {
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        _factory = _baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<IAccountDirectory>(new InMemoryAccountDirectory([new AccountRecord(PersonIban, ["Joao Manuel Silva"])]))));
         _client = _factory.CreateClient();
 
@@ -75,6 +76,7 @@ public sealed class VerificationMetricsTests : IDisposable
         _matchDuration.Dispose();
         _client.Dispose();
         _factory.Dispose();
+        _baseFactory.Dispose();
     }
 
     private async Task<HttpResponseMessage> VerifyAsync(JsonObject party, string iban)
