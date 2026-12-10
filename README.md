@@ -119,13 +119,15 @@ A name gets `partyNameMatch`, an LEI gets `partyIdMatch`, and `matchedName` only
 
 Every answered check gets a `payee_match.match` span with the check (`name` or `code`), the request id, the outcome, and for a held account the score and reason codes. That is enough to explain an answer to a payer who complains, and it never holds the name or the IBAN ([ADR-0002](docs/adr/0002-no-names-in-logs.md)); a test reads every tag of the trace to keep it that way. The `PayeeMatch` meter counts `payee_match.verifications` by check and outcome and times the matching in `payee_match.match.duration`, next to the ASP.NET Core request metrics. Set `OTEL_EXPORTER_OTLP_ENDPOINT` and traces, metrics and logs go out over OTLP; without it nothing is exported.
 
+The EPC rulebook gives a responder seconds; I hold it to a p99 under 50 ms. `LatencyBudgetTests` sends 2000 mixed requests (exact, close and wrong names, joint accounts, LEIs, unknown accounts) after a warm-up and reads `http.server.request.duration`, the same histogram a dashboard would draw the p99 from. On my machine it is about 0.2 ms at p50 and 0.3 ms at p99 in process, so the budget is mostly there for the network and the account lookup a real bank adds. The test runs alone, since other tests sharing the CPU would only measure themselves.
+
 ## Plan
 
 - Name normaliser: diacritics, case, punctuation, titles and legal forms per country.
 - Similarity: Jaro-Winkler and Damerau-Levenshtein, plus token rules for word order, initials and missing middle names.
 - Decision engine with configurable thresholds and a reason code on every outcome.
 - Different rules for people and companies, joint accounts, and LEI checks for the identification code flow.
-- ASP.NET Core responder for the EPC endpoint, with validation and ProblemDetails errors, traces and metrics (in), and a p99 latency check next.
+- ASP.NET Core responder for the EPC endpoint, with validation and ProblemDetails errors, traces, metrics and a p99 latency check (in).
 - A public synthetic evaluation set with precision and recall, and benchmarks.
 
 ## Build
