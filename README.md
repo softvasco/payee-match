@@ -115,13 +115,17 @@ X-Response-Timestamp: 2026-11-19T20:15:30.412Z
 
 A name gets `partyNameMatch`, an LEI gets `partyIdMatch`, and `matchedName` only comes back on a close match, so a payer can't learn the holder's name by sending a wrong one. The request id goes back as sent. The spec wants timestamps with no trailing zeros in the milliseconds (`.46Z`, not `.460Z`), which is what the `FFF` format specifier does. A malformed request gets a 400 with a ProblemDetails body that names the field: a missing or non-UUID request id, an IBAN or BIC that fails its format or check digits, a name and an LEI together, or an organisation id other than an LEI. An IBAN that is well formed but not held here is still a 200 with NOAP. The spec's own error codes aren't mapped yet.
 
+### Telemetry
+
+Every answered check gets a `payee_match.match` span with the check (`name` or `code`), the request id, the outcome, and for a held account the score and reason codes. That is enough to explain an answer to a payer who complains, and it never holds the name or the IBAN ([ADR-0002](docs/adr/0002-no-names-in-logs.md)); a test reads every tag of the trace to keep it that way. The `PayeeMatch` meter counts `payee_match.verifications` by check and outcome and times the matching in `payee_match.match.duration`, next to the ASP.NET Core request metrics. Set `OTEL_EXPORTER_OTLP_ENDPOINT` and traces, metrics and logs go out over OTLP; without it nothing is exported.
+
 ## Plan
 
 - Name normaliser: diacritics, case, punctuation, titles and legal forms per country.
 - Similarity: Jaro-Winkler and Damerau-Levenshtein, plus token rules for word order, initials and missing middle names.
 - Decision engine with configurable thresholds and a reason code on every outcome.
 - Different rules for people and companies, joint accounts, and LEI checks for the identification code flow.
-- ASP.NET Core responder for the EPC endpoint, with validation and ProblemDetails errors (in), and a latency budget with traces and metrics next.
+- ASP.NET Core responder for the EPC endpoint, with validation and ProblemDetails errors, traces and metrics (in), and a p99 latency check next.
 - A public synthetic evaluation set with precision and recall, and benchmarks.
 
 ## Build

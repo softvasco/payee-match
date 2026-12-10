@@ -33,7 +33,7 @@ public static class PayeeVerificationEndpoint
         var headers = context.Response.Headers;
         headers[ResponseTimestampHeader] = IsoTimestamp.Format(time.GetUtcNow());
 
-        string? requestId = context.Request.Headers[RequestIdHeader];
+        var requestId = context.Request.Headers[RequestIdHeader].ToString();
         if (!Guid.TryParse(requestId, out _))
         {
             return Invalid($"{RequestIdHeader} must be a UUID.");
@@ -65,8 +65,10 @@ public static class PayeeVerificationEndpoint
         if (party.Name is { } name && !hasCode)
         {
             var named = await directory.FindAsync(iban, cancellationToken);
+            using var nameSpan = VerificationTracing.StartMatch(NameCheck, requestId);
             var started = time.GetTimestamp();
-            var answer = VerifyName(name, named, engine);
+            var (answer, decision) = VerifyName(name, named, engine);
+            VerificationTracing.Decided(nameSpan, answer.PartyNameMatch!, decision);
             return Answered(metrics, NameCheck, answer, answer.PartyNameMatch!, time.GetElapsedTime(started));
         }
 
@@ -87,8 +89,10 @@ public static class PayeeVerificationEndpoint
         }
 
         var account = await directory.FindAsync(iban, cancellationToken);
+        using var codeSpan = VerificationTracing.StartMatch(CodeCheck, requestId);
         var codeStarted = time.GetTimestamp();
-        var codeAnswer = VerifyCode(lei, account);
+        var (codeAnswer, codeDecision) = VerifyCode(lei, account);
+        VerificationTracing.Decided(codeSpan, codeAnswer.PartyIdMatch!, codeDecision);
         return Answered(metrics, CodeCheck, codeAnswer, codeAnswer.PartyIdMatch!, time.GetElapsedTime(codeStarted));
     }
 
@@ -108,24 +112,31 @@ public static class PayeeVerificationEndpoint
     private static IResult Invalid(string detail) =>
         Results.Problem(detail, statusCode: StatusCodes.Status400BadRequest, title: "The request is not valid.");
 
-    private static PayeeVerificationResponse VerifyName(string name, AccountRecord? account, DecisionEngine engine)
+    private static (PayeeVerificationResponse Answer, PayeeDecision? Decision) VerifyName(
+        string name, AccountRecord? account, DecisionEngine engine)
     {
         if (account is null)
         {
-            return new PayeeVerificationResponse(PartyNameMatch: MatchOutcome.NotApplicable.ToEpcCode());
+            return (new PayeeVerificationResponse(PartyNameMatch: MatchOutcome.NotApplicable.ToEpcCode()), null);
         }
 
         var (holder, decision) = engine.Decide(name, account.Holders);
 
         // only a close match shows the payer the name on record, so a guess can't fish it out
-        return decision.Outcome == MatchOutcome.CloseMatch
+        var answer = decision.Outcome == MatchOutcome.CloseMatch
             ? new PayeeVerificationResponse(PartyNameMatch: decision.Outcome.ToEpcCode(), MatchedName: holder)
             : new PayeeVerificationResponse(PartyNameMatch: decision.Outcome.ToEpcCode());
+        return (answer, decision);
     }
 
-    private static PayeeVerificationResponse VerifyCode(Lei lei, AccountRecord? account)
+    private static (PayeeVerificationResponse Answer, PayeeDecision? Decision) VerifyCode(Lei lei, AccountRecord? account)
     {
-        var outcome = account is null ? MatchOutcome.NotApplicable : IdentificationCheck.Decide(lei, account.Lei).Outcome;
-        return new PayeeVerificationResponse(PartyIdMatch: outcome.ToEpcCode());
+        if (account is null)
+        {
+            return (new PayeeVerificationResponse(PartyIdMatch: MatchOutcome.NotApplicable.ToEpcCode()), null);
+        }
+
+        var decision = IdentificationCheck.Decide(lei, account.Lei);
+        return (new PayeeVerificationResponse(PartyIdMatch: decision.Outcome.ToEpcCode()), decision);
     }
 }
