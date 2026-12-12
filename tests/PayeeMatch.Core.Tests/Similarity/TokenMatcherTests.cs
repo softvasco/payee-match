@@ -134,6 +134,31 @@ public class TokenMatcherTests
         Assert.Equal(TokenPairKind.Similar, pair.Kind);
     }
 
+    [Theory]
+    [InlineData("Juergen Mueller", "Jürgen Müller")]
+    [InlineData("Jürgen Müller", "Juergen Mueller")]
+    [InlineData("Schoeller", "Schöller")]
+    public void An_umlaut_written_out_pairs_as_the_same_letter(string left, string right)
+    {
+        var match = Match(left, right);
+
+        Assert.Equal(1, match.Score);
+        Assert.Contains(match.Pairs, p => p.Kind == TokenPairKind.SpelledOut);
+    }
+
+    [Fact]
+    public void A_plain_e_after_a_vowel_is_not_an_umlaut()
+    {
+        Assert.DoesNotContain(Match("Michael", "Michał").Pairs, p => p.Kind == TokenPairKind.SpelledOut);
+        Assert.DoesNotContain(Match("Rafael", "Rafal").Pairs, p => p.Kind == TokenPairKind.SpelledOut);
+    }
+
+    [Fact]
+    public void The_same_word_stays_an_exact_pair()
+    {
+        Assert.Equal(TokenPairKind.Exact, Assert.Single(Match("Mueller", "Mueller").Pairs).Kind);
+    }
+
     private static TokenMatch Match(string left, string right) =>
         TokenMatcher.Match(NameNormaliser.Normalise(left), NameNormaliser.Normalise(right));
 }

@@ -91,6 +91,11 @@ public sealed class DecisionEngine(MatchThresholds thresholds)
             reasons.Add(ReasonCode.UnknownLetter);
         }
 
+        if (match.Pairs.Any(p => p.Kind == TokenPairKind.SpelledOut))
+        {
+            reasons.Add(ReasonCode.LetterSpelledOut);
+        }
+
         var (left, right) = (match.UnpairedLeft.Count, match.UnpairedRight.Count);
         if (left > 0 && right > 0)
         {

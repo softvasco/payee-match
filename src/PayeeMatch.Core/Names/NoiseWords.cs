@@ -95,7 +95,8 @@ public static class NoiseWords
         }
 
         var core = tokens.Skip(start).Take(end - start).ToArray();
-        return new PartyName(new NormalisedName(name.Original, core), legalForm);
+        var spelledOut = name.SpelledOutTokens.Skip(start).Take(end - start).ToArray();
+        return new PartyName(new NormalisedName(name.Original, core, spelledOut), legalForm);
     }
 
     private static (int End, string? LegalForm) FindLegalForm(IReadOnlyList<string> tokens, int start)

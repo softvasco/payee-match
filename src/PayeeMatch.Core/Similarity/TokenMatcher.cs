@@ -11,6 +11,9 @@ public enum TokenPairKind
 
     /// <summary>Same length and the same letters, apart from ? standing in for letters the scheme couldn't carry.</summary>
     Placeholder,
+
+    /// <summary>One side writes a letter out the way people type it without the key, such as ue for ü.</summary>
+    SpelledOut,
 }
 
 public sealed record TokenPair(string Left, string Right, TokenPairKind Kind, double Score);
@@ -51,7 +54,7 @@ public static class TokenMatcher
         var candidates =
             from i in Enumerable.Range(0, left.Tokens.Count)
             from j in Enumerable.Range(0, right.Tokens.Count)
-            let pair = Pair(left.Tokens[i], right.Tokens[j])
+            let pair = SpelledOutPair(left, i, right, j) ?? Pair(left.Tokens[i], right.Tokens[j])
             where pair is not null
             orderby pair.Score descending, pair.Kind
             select (i, j, pair);
@@ -95,6 +98,13 @@ public static class TokenMatcher
             ? new TokenPair(left, right, TokenPairKind.Similar, similarity)
             : null;
     }
+
+    // only the side that had the umlaut is spelled out, so Michael never pairs with Michał
+    private static TokenPair? SpelledOutPair(NormalisedName left, int i, NormalisedName right, int j) =>
+        left.Tokens[i] != right.Tokens[j]
+        && (left.Tokens[i] == right.SpelledOutTokens[j] || left.SpelledOutTokens[i] == right.Tokens[j])
+            ? new TokenPair(left.Tokens[i], right.Tokens[j], TokenPairKind.SpelledOut, 1)
+            : null;
 
     private static bool IsPlaceholderPair(string left, string right, out int unknowns)
     {

@@ -41,4 +41,7 @@ public enum ReasonCode
 
     /// <summary>A ? in the name stands for a letter the payer's bank couldn't send.</summary>
     UnknownLetter = 13,
+
+    /// <summary>A letter is written out the way people type it without the key, such as ue for ü.</summary>
+    LetterSpelledOut = 14,
 }
