@@ -22,6 +22,8 @@ public sealed class LatencyBudgetTests : IDisposable
     private const int WarmUpRequests = 200;
     private const int MeasuredRequests = 2_000;
 
+    private static readonly TimeSpan MeasurementWait = TimeSpan.FromSeconds(5);
+
     private const string PersonIban = "DE89370400440532013000";
     private const string JointIban = "NL91ABNA0417164300";
     private const string CompanyIban = "GB82WEST12345698765432";
@@ -81,6 +83,9 @@ public sealed class LatencyBudgetTests : IDisposable
         {
             await VerifyAsync(Requests[i % Requests.Length]);
         }
+
+        // the server records the duration after the client already has the response
+        await durations.WaitForMeasurementsAsync(MeasuredRequests, MeasurementWait);
 
         var seconds = durations.GetMeasurementSnapshot()
             .Where(measurement => Equals(measurement.Tags["http.route"], PayeeVerificationEndpoint.Route))
