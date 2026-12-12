@@ -117,7 +117,7 @@ A name gets `partyNameMatch`, an LEI gets `partyIdMatch`, and `matchedName` only
 
 ### How well it matches
 
-A synthetic set of 53 name pairs in five languages checks the decisions end to end. No one else's name comes back as a match; 45 of 53 get the answer I'd expect, and the misses are typos the default thresholds let through plus three gaps with open issues. The numbers and every miss are in [docs/evaluation.md](docs/evaluation.md).
+A synthetic set of 53 name pairs in five languages checks the decisions end to end. No one else's name comes back as a match; 47 of 53 get the answer I'd expect, and the misses are typos the default thresholds let through plus one gap with an open issue. The numbers and every miss are in [docs/evaluation.md](docs/evaluation.md).
 
 ### Telemetry
 
