@@ -16,12 +16,16 @@ public static class NameNormaliser
         ['đ'] = "d", ['ð'] = "d", ['þ'] = "th", ['ı'] = "i", ['ŀ'] = "l",
     }.ToFrozenDictionary();
 
+    private const char Diaeresis = '\u0308';
+
     public static NormalisedName Normalise(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
 
         var tokens = new List<string>();
+        var spelledOutTokens = new List<string>();
         var current = new StringBuilder();
+        var spelledOut = new StringBuilder();
 
         // question marks seen before any letter of the word; they only count once a letter follows
         var leadingUnknowns = 0;
@@ -30,17 +34,23 @@ public static class NameNormaliser
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
             {
+                // German writes ü as ue without the key, so keep that spelling next to the plain one
+                if (c == Diaeresis && spelledOut.Length > 0 && spelledOut[^1] is 'a' or 'o' or 'u')
+                {
+                    spelledOut.Append('e');
+                }
+
                 continue;
             }
 
             var lower = char.ToLowerInvariant(c);
             if (Folds.TryGetValue(lower, out var folded))
             {
-                AppendLetters(current, ref leadingUnknowns, folded);
+                AppendLetters(current, spelledOut, ref leadingUnknowns, folded);
             }
             else if (char.IsLetterOrDigit(lower))
             {
-                AppendLetters(current, ref leadingUnknowns, lower.ToString());
+                AppendLetters(current, spelledOut, ref leadingUnknowns, lower.ToString());
             }
             else if (lower == UnknownLetter)
             {
@@ -48,6 +58,7 @@ public static class NameNormaliser
                 if (current.Length > 0)
                 {
                     current.Append(UnknownLetter);
+                    spelledOut.Append(UnknownLetter);
                 }
                 else
                 {
@@ -63,16 +74,19 @@ public static class NameNormaliser
             {
                 leadingUnknowns = 0;
                 Flush(current, tokens);
+                Flush(spelledOut, spelledOutTokens);
             }
         }
 
         Flush(current, tokens);
-        return new NormalisedName(name, tokens);
+        Flush(spelledOut, spelledOutTokens);
+        return new NormalisedName(name, tokens, spelledOutTokens);
     }
 
-    private static void AppendLetters(StringBuilder current, ref int leadingUnknowns, string letters)
+    private static void AppendLetters(StringBuilder current, StringBuilder spelledOut, ref int leadingUnknowns, string letters)
     {
         current.Append(UnknownLetter, leadingUnknowns).Append(letters);
+        spelledOut.Append(UnknownLetter, leadingUnknowns).Append(letters);
         leadingUnknowns = 0;
     }
 

@@ -80,7 +80,7 @@ public sealed class DecisionEngine(MatchThresholds thresholds)
             reasons.Add(ReasonCode.InitialUsed);
         }
 
-        if (match.Pairs.Any(p => p.Kind == TokenPairKind.Similar))
+        if (match.Pairs.Any(p => p.Kind is TokenPairKind.Similar or TokenPairKind.Variant))
         {
             reasons.Add(ReasonCode.SpellingDiffers);
         }
@@ -89,6 +89,11 @@ public sealed class DecisionEngine(MatchThresholds thresholds)
         if (match.Pairs.Any(p => p.Kind == TokenPairKind.Placeholder))
         {
             reasons.Add(ReasonCode.UnknownLetter);
+        }
+
+        if (match.Pairs.Any(p => p.Kind == TokenPairKind.SpelledOut))
+        {
+            reasons.Add(ReasonCode.LetterSpelledOut);
         }
 
         var (left, right) = (match.UnpairedLeft.Count, match.UnpairedRight.Count);

@@ -225,4 +225,23 @@ public class DecisionEngineTests
         Assert.Equal(MatchOutcome.Match, decision.Outcome);
         Assert.DoesNotContain(ReasonCode.SpellingDiffers, decision.Reasons);
     }
+
+    [Fact]
+    public void An_umlaut_typed_as_ue_is_a_match_and_says_why()
+    {
+        var decision = _engine.Decide("Juergen Mueller", "Jürgen Müller");
+
+        Assert.Equal(MatchOutcome.Match, decision.Outcome);
+        Assert.Equal([ReasonCode.LetterSpelledOut], decision.Reasons);
+    }
+
+    // both spellings are real family names, so it's not the same as a spelled-out umlaut
+    [Fact]
+    public void Dutch_y_for_ij_is_a_close_match()
+    {
+        var decision = _engine.Decide("Pieter van Dyk", "Pieter van Dijk");
+
+        Assert.Equal(MatchOutcome.CloseMatch, decision.Outcome);
+        Assert.Equal([ReasonCode.SpellingDiffers], decision.Reasons);
+    }
 }

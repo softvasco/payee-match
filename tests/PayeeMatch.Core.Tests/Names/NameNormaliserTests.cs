@@ -68,6 +68,19 @@ public class NameNormaliserTests
         Assert.Equal("file abc", NameNormaliser.Normalise("ﬁle ＡＢＣ").Value);
     }
 
+    [Theory]
+    [InlineData("Jürgen Müller", "juergen mueller")]
+    [InlineData("Ärzte Öztürk", "aerzte oeztuerk")]
+    [InlineData("Noël Zoë", "noel zoe")]
+    [InlineData("M?ller-Lüdenscheidt", "m?ller luedenscheidt")]
+    public void Spells_out_umlauts_next_to_the_plain_tokens(string input, string expected)
+    {
+        var name = NameNormaliser.Normalise(input);
+
+        Assert.Equal(expected, string.Join(' ', name.SpelledOutTokens));
+        Assert.Equal(name.Tokens.Count, name.SpelledOutTokens.Count);
+    }
+
     [Fact]
     public void Exposes_tokens_and_keeps_the_original()
     {
