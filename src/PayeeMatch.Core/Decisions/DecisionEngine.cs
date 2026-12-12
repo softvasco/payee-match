@@ -80,7 +80,7 @@ public sealed class DecisionEngine(MatchThresholds thresholds)
             reasons.Add(ReasonCode.InitialUsed);
         }
 
-        if (match.Pairs.Any(p => p.Kind == TokenPairKind.Similar))
+        if (match.Pairs.Any(p => p.Kind is TokenPairKind.Similar or TokenPairKind.Variant))
         {
             reasons.Add(ReasonCode.SpellingDiffers);
         }

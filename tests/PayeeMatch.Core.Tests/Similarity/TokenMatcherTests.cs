@@ -159,6 +159,18 @@ public class TokenMatcherTests
         Assert.Equal(TokenPairKind.Exact, Assert.Single(Match("Mueller", "Mueller").Pairs).Kind);
     }
 
+    [Theory]
+    [InlineData("Dyk", "Dijk")]
+    [InlineData("Dijkstra", "Dykstra")]
+    [InlineData("Bijl", "Byl")]
+    public void Dutch_ij_and_y_pair_as_a_variant(string left, string right)
+    {
+        var pair = Assert.Single(Match(left, right).Pairs);
+
+        Assert.Equal(TokenPairKind.Variant, pair.Kind);
+        Assert.Equal(0.8, pair.Score, Precision);
+    }
+
     private static TokenMatch Match(string left, string right) =>
         TokenMatcher.Match(NameNormaliser.Normalise(left), NameNormaliser.Normalise(right));
 }

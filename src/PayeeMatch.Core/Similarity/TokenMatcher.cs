@@ -14,6 +14,9 @@ public enum TokenPairKind
 
     /// <summary>One side writes a letter out the way people type it without the key, such as ue for ü.</summary>
     SpelledOut,
+
+    /// <summary>Two spellings of the same sound that are both in use as names, such as ij and y in Dutch.</summary>
+    Variant,
 }
 
 public sealed record TokenPair(string Left, string Right, TokenPairKind Kind, double Score);
@@ -35,6 +38,9 @@ public static class TokenMatcher
     private const double SimilarTokenThreshold = 0.85;
 
     private const double InitialScore = 0.8;
+
+    // Dijk and Dyk are both real family names, so the payer should still get to look
+    private const double VariantScore = 0.8;
 
     private const double UnknownLetterPenalty = 0.05;
 
@@ -93,6 +99,11 @@ public static class TokenMatcher
             return new TokenPair(left, right, TokenPairKind.Placeholder, PlaceholderScore(left, right, unknowns));
         }
 
+        if (DutchY(left) == DutchY(right))
+        {
+            return new TokenPair(left, right, TokenPairKind.Variant, VariantScore);
+        }
+
         var similarity = JaroWinkler.Similarity(left, right);
         return similarity >= SimilarTokenThreshold && left.Length > 1 && right.Length > 1
             ? new TokenPair(left, right, TokenPairKind.Similar, similarity)
@@ -137,6 +148,8 @@ public static class TokenMatcher
     }
 
     private static string WithoutUnknowns(string token) => token.Replace(NameNormaliser.UnknownLetter.ToString(), string.Empty, StringComparison.Ordinal);
+
+    private static string DutchY(string token) => token.Replace("ij", "y", StringComparison.Ordinal);
 
     private static bool IsInitialOf(string initial, string word) =>
         initial.Length == 1 && word.Length > 1 && word[0] == initial[0];
