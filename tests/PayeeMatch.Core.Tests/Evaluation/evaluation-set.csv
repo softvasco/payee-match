@@ -1,0 +1,54 @@
+language;category;provided;on_record;expected
+pt;exact;João Silva;João Silva;Match
+pt;accents;Joao Silva;João Silva;Match
+pt;case;JOAO SILVA;João Silva;Match
+pt;word-order;Silva João;João Silva;Match
+pt;middle-names-missing;Maria Santos;Maria João Ferreira Santos;CloseMatch
+pt;initial;M. Santos;Maria Santos;CloseMatch
+pt;typo;Joao Slva;João Silva;CloseMatch
+pt;different-person;Joana Silva;João Silva;NoMatch
+pt;different-person;Pedro Costa;João Silva;NoMatch
+pt;company;Padaria Central Lda;Padaria Central, Lda.;Match
+pt;legal-form-missing;Padaria Central;Padaria Central Lda;Match
+pt;legal-form-differs;Padaria Central SA;Padaria Central Lda;CloseMatch
+pt;different-company;Padaria Avenida Lda;Padaria Central Lda;NoMatch
+es;exact;Carmen García López;Carmen García López;Match
+es;accents;Carmen Garcia Lopez;Carmen García López;Match
+es;second-surname-missing;Carmen García;Carmen García López;CloseMatch
+es;enye;Jose Ibanez;José Ibáñez;Match
+es;typo;Carmen Garcai Lopez;Carmen García López;CloseMatch
+es;different-person;Carlos García López;Carmen García López;NoMatch
+es;company;Talleres Hermanos Ruiz SL;Talleres Hermanos Ruiz S.L.;Match
+es;legal-form-differs;Talleres Hermanos Ruiz SA;Talleres Hermanos Ruiz SL;CloseMatch
+es;different-person;Lucía Romero;Carmen García López;NoMatch
+de;exact;Jürgen Müller;Jürgen Müller;Match
+de;umlaut-spelled-out;Juergen Mueller;Jürgen Müller;Match
+de;umlaut-dropped;Jurgen Muller;Jürgen Müller;Match
+de;eszett;Thomas Strasse;Thomas Straße;Match
+de;title;Dr. Anna Schmidt;Anna Schmidt;Match
+de;typo;Anna Schmitt;Anna Schmidt;CloseMatch
+de;company;Bäckerei Weber GmbH;Bäckerei Weber GmbH;Match
+de;legal-form-differs;Bäckerei Weber AG;Bäckerei Weber GmbH;CloseMatch
+de;company-typo;Backerei Webber GmbH;Bäckerei Weber GmbH;CloseMatch
+de;different-company;Bäckerei Becker GmbH;Bäckerei Weber GmbH;NoMatch
+de;different-person;Klaus Fischer;Anna Schmidt;NoMatch
+nl;exact;Pieter de Vries;Pieter de Vries;Match
+nl;word-order;de Vries Pieter;Pieter de Vries;Match
+nl;ij-y;Pieter van Dyk;Pieter van Dijk;CloseMatch
+nl;initial;P. de Vries;Pieter de Vries;CloseMatch
+nl;company;Bloemenhandel Jansen BV;Bloemenhandel Jansen B.V.;Match
+nl;legal-form-differs;Bloemenhandel Jansen NV;Bloemenhandel Jansen BV;CloseMatch
+nl;different-person;Pieter de Jong;Pieter de Vries;NoMatch
+fr;exact;Élodie Martin;Élodie Martin;Match
+fr;accents;Elodie Martin;Élodie Martin;Match
+fr;hyphen;Jean Pierre Dubois;Jean-Pierre Dubois;Match
+fr;compound-first-name-short;Jean Dubois;Jean-Pierre Dubois;CloseMatch
+fr;typo;Elodie Martn;Élodie Martin;CloseMatch
+fr;company;Boulangerie Petit SARL;Boulangerie Petit S.A.R.L.;Match
+fr;legal-form-differs;Boulangerie Petit SAS;Boulangerie Petit SARL;CloseMatch
+fr;different-person;Émile Martin;Élodie Martin;NoMatch
+other;transliteration;Dmitri Ivanov;Dmitry Ivanov;CloseMatch
+other;transliteration;Aleksandr Petrov;Alexander Petrov;CloseMatch
+other;polish-l;Pawel Kowalski;Paweł Kowalski;Match
+other;danish-o;Soren Ostergaard;Søren Østergaard;Match
+other;different-person;Ivan Petrov;Dmitry Ivanov;NoMatch
