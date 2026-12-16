@@ -43,6 +43,21 @@ public class DecisionEngineTests
     }
 
     [Fact]
+    public void Two_missing_middle_names_are_still_a_close_match()
+    {
+        var decision = _engine.Decide("Maria Santos", "Maria João Ferreira Santos");
+
+        Assert.Equal(MatchOutcome.CloseMatch, decision.Outcome);
+        Assert.Equal([ReasonCode.WordsMissing], decision.Reasons);
+    }
+
+    [Fact]
+    public void A_first_name_alone_is_no_match()
+    {
+        Assert.Equal(MatchOutcome.NoMatch, _engine.Decide("Maria", "Maria João Ferreira Santos").Outcome);
+    }
+
+    [Fact]
     public void A_different_surname_is_no_match()
     {
         var decision = _engine.Decide("Joao Santos", "Joao Silva");

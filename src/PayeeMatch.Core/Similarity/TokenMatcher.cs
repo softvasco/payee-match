@@ -163,7 +163,8 @@ public static class TokenMatcher
         }
 
         var contradicting = Math.Min(unpairedLeft, unpairedRight);
-        var missing = Math.Abs(unpairedLeft - unpairedRight);
+        // a payer types first and last name, so how many middle names the record has says little
+        var missing = Math.Min(Math.Abs(unpairedLeft - unpairedRight), 1);
         var weight = pairs.Count + contradicting + (MissingTokenWeight * missing);
         return pairs.Sum(p => p.Score) / weight;
     }
