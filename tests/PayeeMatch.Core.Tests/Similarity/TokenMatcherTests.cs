@@ -43,6 +43,21 @@ public class TokenMatcherTests
     }
 
     [Fact]
+    public void Several_missing_middle_names_cost_no_more_than_one()
+    {
+        var match = Match("Maria Santos", "Maria Joao Ferreira Santos");
+
+        Assert.Equal(["joao", "ferreira"], match.UnpairedRight);
+        Assert.Equal(2 / 2.3, match.Score, Precision);
+    }
+
+    [Fact]
+    public void A_missing_surname_is_still_no_better_than_a_missing_middle_name()
+    {
+        Assert.True(Match("Maria", "Maria Joao Ferreira Santos").Score < Match("Maria Santos", "Maria Joao Ferreira Santos").Score);
+    }
+
+    [Fact]
     public void A_different_first_name_counts_as_a_contradiction()
     {
         var match = Match("Maria Silva", "Joao Silva");
