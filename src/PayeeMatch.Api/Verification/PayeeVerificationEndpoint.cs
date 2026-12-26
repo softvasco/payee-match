@@ -13,6 +13,9 @@ public static class PayeeVerificationEndpoint
     public const string NameCheck = "name";
     public const string CodeCheck = "code";
 
+    // Max140TextVop in the EPC specification
+    public const int MaxNameLength = 140;
+
     public static IEndpointRouteBuilder MapPayeeVerification(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
@@ -56,6 +59,11 @@ public static class PayeeVerificationEndpoint
         if ((InvalidBic(request.PartyAgent, "partyAgent") ?? InvalidBic(request.RequestingAgent, "requestingAgent")) is { } bicError)
         {
             return bicError;
+        }
+
+        if (party.Name?.Length > MaxNameLength)
+        {
+            return Invalid($"party.name is longer than {MaxNameLength} characters.");
         }
 
         var iban = parsed.Value;
