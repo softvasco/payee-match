@@ -5,7 +5,7 @@
 
 Verification of Payee name matching for .NET, following the EPC VOP scheme. You give it the name the payer typed and the account holder names behind an IBAN. It answers match, close match or no match, and tells you why.
 
-Work in progress. The matching core, the EPC endpoint with its validation errors, and an evaluation set are in; benchmarks are next.
+Work in progress. The matching core, the EPC endpoint with its validation errors, an evaluation set and benchmarks are in; a guide to tuning the thresholds is next.
 
 ## Why
 
@@ -119,6 +119,10 @@ A name gets `partyNameMatch`, an LEI gets `partyIdMatch`, and `matchedName` only
 
 A synthetic set of 53 name pairs in five languages checks the decisions end to end. No one else's name comes back as a match; 48 of 53 get the answer I'd expect. The other five are four typos and one transliteration that the default thresholds call a match where I'd want a close match. The numbers and every miss are in [docs/evaluation.md](docs/evaluation.md).
 
+### How fast it is
+
+A decision takes 1 to 4 us for ordinary names and about 80 us for the longest ones the scheme allows. A whole request takes about 60 us in process, before any network or account lookup. [docs/performance.md](docs/performance.md) has the tables.
+
 ### Telemetry
 
 Every answered check gets a `payee_match.match` span with the check (`name` or `code`), the request id, the outcome, and for a held account the score and reason codes. That is enough to explain an answer to a payer who complains, and it never holds the name or the IBAN ([ADR-0002](docs/adr/0002-no-names-in-logs.md)); a test reads every tag of the trace to keep it that way. The `PayeeMatch` meter counts `payee_match.verifications` by check and outcome and times the matching in `payee_match.match.duration`, next to the ASP.NET Core request metrics. Set `OTEL_EXPORTER_OTLP_ENDPOINT` and traces, metrics and logs go out over OTLP; without it nothing is exported.
@@ -132,7 +136,7 @@ The EPC rulebook gives a responder seconds; I hold it to a p99 under 50 ms. `Lat
 - Decision engine with configurable thresholds and a reason code on every outcome.
 - Different rules for people and companies, joint accounts, and LEI checks for the identification code flow.
 - ASP.NET Core responder for the EPC endpoint, with validation and ProblemDetails errors, traces, metrics and a p99 latency check (in).
-- A public synthetic evaluation set with precision and recall (in), and benchmarks.
+- A public synthetic evaluation set with precision and recall, and benchmarks (in).
 
 ## Build
 
