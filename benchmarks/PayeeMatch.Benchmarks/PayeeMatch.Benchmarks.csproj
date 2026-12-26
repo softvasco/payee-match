@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- BenchmarkDotNet needs instance methods, and cleans up through GlobalCleanup -->
+    <NoWarn>$(NoWarn);CA1001;CA1822</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PayeeMatch.Api\PayeeMatch.Api.csproj" />
+    <ProjectReference Include="..\..\src\PayeeMatch.Core\PayeeMatch.Core.csproj" />
+  </ItemGroup>
+</Project>

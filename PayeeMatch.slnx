@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/PayeeMatch.Benchmarks/PayeeMatch.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/PayeeMatch.Api/PayeeMatch.Api.csproj" />
     <Project Path="src/PayeeMatch.Core/PayeeMatch.Core.csproj" />
