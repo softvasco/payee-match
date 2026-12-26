@@ -188,6 +188,16 @@ public sealed class PayeeVerificationTests : IClassFixture<WebApplicationFactory
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task A_name_longer_than_the_scheme_allows_is_rejected()
+    {
+        using var longest = await VerifyAsync(NameRequest(new string('a', 140), PersonIban));
+        using var tooLong = await VerifyAsync(NameRequest(new string('a', 141), PersonIban));
+
+        Assert.Equal(HttpStatusCode.OK, longest.StatusCode);
+        await AssertProblemAsync(tooLong, "party.name is longer than 140 characters.");
+    }
+
     public void Dispose() => _client.Dispose();
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, string detail)
