@@ -3,6 +3,7 @@ obj/
 .vs/
 *.user
 TestResults/
+BenchmarkDotNet.Artifacts/
 coverage/
 target/
 .venv/
