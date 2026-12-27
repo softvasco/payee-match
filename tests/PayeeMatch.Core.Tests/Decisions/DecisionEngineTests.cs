@@ -121,13 +121,26 @@ public class DecisionEngineTests
         Assert.Equal([ReasonCode.NameEmpty], decision.Reasons);
     }
 
-    [Fact]
-    public void A_typo_is_reported_even_when_the_score_still_makes_a_match()
+    [Theory]
+    [InlineData("Joao Silvva", "Joao Silva")]
+    [InlineData("Maria Silva", "Mario Silva")]
+    [InlineData("Marta Ferreira Silva", "Maria Ferreira Silva")]
+    public void One_letter_apart_is_at_best_a_close_match(string provided, string onRecord)
     {
-        var decision = _engine.Decide("Joao Silvva", "Joao Silva");
+        var decision = _engine.Decide(provided, onRecord);
 
-        Assert.Contains(ReasonCode.SpellingDiffers, decision.Reasons);
-        Assert.Equal(MatchOutcome.Match, decision.Outcome);
+        Assert.True(decision.Score >= _engine.Thresholds.Match);
+        Assert.Equal(MatchOutcome.CloseMatch, decision.Outcome);
+        Assert.Equal([ReasonCode.SpellingDiffers], decision.Reasons);
+    }
+
+    [Fact]
+    public void A_typo_still_finds_the_right_holder_of_a_joint_account()
+    {
+        var result = _engine.Decide("Maria Silvva", ["Mario Silva", "Maria Silva"]);
+
+        Assert.Equal("Maria Silva", result.Holder);
+        Assert.Equal(MatchOutcome.CloseMatch, result.Decision.Outcome);
     }
 
     [Fact]
@@ -152,11 +165,11 @@ public class DecisionEngineTests
     }
 
     [Fact]
-    public void A_bank_that_wants_typos_confirmed_raises_the_match_threshold()
+    public void A_bank_that_wants_unknown_letters_confirmed_raises_the_match_threshold()
     {
         var strict = new DecisionEngine(new MatchThresholds(match: 1, closeMatch: 0.8));
 
-        Assert.Equal(MatchOutcome.CloseMatch, strict.Decide("Joao Silvva", "Joao Silva").Outcome);
+        Assert.Equal(MatchOutcome.CloseMatch, strict.Decide("Jo?o Silva", "João Silva").Outcome);
         Assert.Equal(MatchOutcome.Match, strict.Decide("Silva Joao", "Joao Silva").Outcome);
     }
 

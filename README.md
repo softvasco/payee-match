@@ -68,17 +68,17 @@ Some PSPs send `?` for any letter outside the SEPA character set, so "João" arr
 |---|---|---|---|
 | Jo?o Silva | João Silva | MTCH | UnknownLetter |
 
-The thresholds are the bank's call, not mine. A bank that wants every typo confirmed by the payer sets the match threshold to 1, and "Joao Silvva" becomes CMTC with `SpellingDiffers`:
+The thresholds are the bank's call, not mine. A bank that wants every unknown letter confirmed by the payer sets the match threshold to 1, and "Jo?o Silva" becomes CMTC:
 
 ```csharp
 var engine = new DecisionEngine(new MatchThresholds(match: 1, closeMatch: 0.8));
-var decision = engine.Decide("Joao Silvva", "Joao Silva");
-// CloseMatch, [SpellingDiffers], decision.Outcome.ToEpcCode() == "CMTC"
+var decision = engine.Decide("Jo?o Silva", "João Silva");
+// CloseMatch, [UnknownLetter], decision.Outcome.ToEpcCode() == "CMTC"
 ```
 
 The API reads them from `Matching:MatchThreshold` and `Matching:CloseMatchThreshold`, and won't start with a pair that makes no sense.
 
-A legal form left out still matches, since payers often drop it. Two different ones are another matter: "Acme Lda" and "Acme SA" are usually two companies, so the best they get is CMTC with `LegalFormDiffers`. A name with a legal form on either side is treated as a company, and a typo there is CMTC too: "Padaria Centrall Lda" against "Padaria Central Lda" could be another brand, so the payer should see the name.
+A legal form left out still matches, since payers often drop it. Two different ones are another matter: "Acme Lda" and "Acme SA" are usually two companies, so the best they get is CMTC with `LegalFormDiffers`. A word spelled differently is never MTCH either, whatever the score: "Maria Silva" and "Mario Silva" are one letter apart and two people, so the payer should see the name ([ADR 0004](docs/adr/0004-a-spelling-difference-is-never-a-match.md)).
 
 A joint account has more than one holder, and the payer usually types just one of them. The engine checks the name against each holder and answers with the closest, along with that holder's name, which is what a CMTC response shows the payer. On a tie the first holder on record wins:
 
@@ -119,7 +119,7 @@ A name gets `partyNameMatch`, an LEI gets `partyIdMatch`, and `matchedName` only
 
 ### How well it matches
 
-A synthetic set of 53 name pairs in five languages checks the decisions end to end. No one else's name comes back as a match; 48 of 53 get the answer I'd expect. The other five are four typos and one transliteration that the default thresholds call a match where I'd want a close match. The numbers and every miss are in [docs/evaluation.md](docs/evaluation.md).
+A synthetic set of 55 name pairs in five languages checks the decisions end to end, and all 55 get the answer I'd expect. I wrote both the rules and the set, so read that as a regression check and not as a hit rate on real payments. [docs/evaluation.md](docs/evaluation.md) has the numbers and what the set changed along the way.
 
 ### How fast it is
 

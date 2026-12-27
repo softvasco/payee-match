@@ -6,6 +6,8 @@ pt;word-order;Silva João;João Silva;Match
 pt;middle-names-missing;Maria Santos;Maria João Ferreira Santos;CloseMatch
 pt;initial;M. Santos;Maria Santos;CloseMatch
 pt;typo;Joao Slva;João Silva;CloseMatch
+pt;name-one-letter-apart;Maria Silva;Mário Silva;CloseMatch
+pt;name-one-letter-apart;Marta Ferreira Silva;Maria Ferreira Silva;CloseMatch
 pt;different-person;Joana Silva;João Silva;NoMatch
 pt;different-person;Pedro Costa;João Silva;NoMatch
 pt;company;Padaria Central Lda;Padaria Central, Lda.;Match
