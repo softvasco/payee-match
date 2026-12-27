@@ -5,13 +5,13 @@
 
 Verification of Payee name matching for .NET, following the EPC VOP scheme. You give it the name the payer typed and the account holder names behind an IBAN. It answers match, close match or no match, and tells you why.
 
-Work in progress. The matching core, the EPC endpoint with its validation errors, an evaluation set and benchmarks are in; a guide to tuning the thresholds is next.
+Work in progress. The matching core, the EPC endpoint with its validation errors, an evaluation set, benchmarks and [a guide to how it decides](docs/decisions.md) are in. The NuGet package is next.
 
 ## Why
 
 Since 9 October 2025 the EU Instant Payments Regulation requires every payment provider to check the payee name against the IBAN before a credit transfer. The EPC scheme defines the API between banks, but for the matching itself it only gives guidelines. Every bank ended up building or buying its own matcher, and I couldn't find an open one.
 
-The interesting part is the name matching. "Joao M. Silva" and "João Manuel da Silva" should be a close match. "Silva Lda" against "Silva, Unipessoal Lda" probably too. "Silva Construções SA" against "Silva Consultores SA" should not. And a bank has to be able to explain each of those answers to an auditor.
+The interesting part is the name matching. "Joao M. Silva" and "João Manuel da Silva" should be a close match. "Silva Lda" against "Silva, Unipessoal Lda" probably too. "Silva Construções SA" against "Silva Consultores SA" should not, though today it still is one. And a bank has to be able to explain each of those answers to an auditor.
 
 ## How a check flows
 
@@ -76,7 +76,7 @@ var decision = engine.Decide("Jo?o Silva", "João Silva");
 // CloseMatch, [UnknownLetter], decision.Outcome.ToEpcCode() == "CMTC"
 ```
 
-The API reads them from `Matching:MatchThreshold` and `Matching:CloseMatchThreshold`, and won't start with a pair that makes no sense.
+The API reads them from `Matching:MatchThreshold` and `Matching:CloseMatchThreshold`, and won't start with a pair that makes no sense. [docs/decisions.md](docs/decisions.md) goes through how a score is built, what moving each threshold does, and the tricky names.
 
 A legal form left out still matches, since payers often drop it. Two different ones are another matter: "Acme Lda" and "Acme SA" are usually two companies, so the best they get is CMTC with `LegalFormDiffers`. A word spelled differently is never MTCH either, whatever the score: "Maria Silva" and "Mario Silva" are one letter apart and two people, so the payer should see the name ([ADR 0004](docs/adr/0004-a-spelling-difference-is-never-a-match.md)).
 

@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="Evaluation\evaluation-set.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\decisions.md" Link="docs\decisions.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
