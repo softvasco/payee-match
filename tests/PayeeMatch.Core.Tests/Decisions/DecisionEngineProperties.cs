@@ -12,7 +12,7 @@ public class DecisionEngineProperties
         provided is null || onRecord is null || Engine.Decide(provided, onRecord).Reasons.Count > 0;
 
     [Property]
-    public bool The_outcome_always_agrees_with_the_score(string provided, string onRecord)
+    public bool The_outcome_agrees_with_the_score_unless_a_spelling_difference_caps_it(string provided, string onRecord)
     {
         if (provided is null || onRecord is null)
         {
@@ -20,6 +20,8 @@ public class DecisionEngineProperties
         }
 
         var decision = Engine.Decide(provided, onRecord);
-        return decision.Outcome == Engine.Thresholds.Classify(decision.Score);
+        var fromScore = Engine.Thresholds.Classify(decision.Score);
+        var capped = fromScore == MatchOutcome.Match && decision.Reasons.Contains(ReasonCode.SpellingDiffers);
+        return decision.Outcome == (capped ? MatchOutcome.CloseMatch : fromScore);
     }
 }

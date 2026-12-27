@@ -11,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton(new DecisionEngine());
+builder.Services.AddSingleton(new DecisionEngine(MatchingSetup.ReadThresholds(builder.Configuration)));
 builder.Services.AddSingleton<VerificationMetrics>();
 
 var telemetry = builder.Services.AddOpenTelemetry()

@@ -38,14 +38,15 @@ public sealed class DecisionEngine(MatchThresholds thresholds)
             reasons.Add(ReasonCode.LegalFormDiffers);
         }
 
-        // one letter apart is often a different brand, so the payer has to look at a company name
-        var isCompany = leftParty.HasLegalForm || rightParty.HasLegalForm;
-        if (isCompany && reasons.Contains(ReasonCode.SpellingDiffers))
+        var outcome = Thresholds.Classify(score);
+
+        // Maria and Mario are one letter apart too, so the payer has to look. The score stays, it ranks joint holders
+        if (outcome == MatchOutcome.Match && reasons.Contains(ReasonCode.SpellingDiffers))
         {
-            score = Math.Min(score, Thresholds.CloseMatch);
+            outcome = MatchOutcome.CloseMatch;
         }
 
-        return new PayeeDecision(Thresholds.Classify(score), score, reasons);
+        return new PayeeDecision(outcome, score, reasons);
     }
 
     /// <summary>Checks the name against every holder of a joint account and answers with the closest one.</summary>

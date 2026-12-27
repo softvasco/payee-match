@@ -4,8 +4,6 @@ using PayeeMatch.Decisions;
 
 namespace PayeeMatch.Core.Tests.Evaluation;
 
-public sealed record EvaluationCase(string Language, string Category, string Provided, string OnRecord, MatchOutcome Expected);
-
 public class EvaluationSetTests
 {
     private const string ReportPathVariable = "PAYEEMATCH_EVALUATION_REPORT";
@@ -26,7 +24,7 @@ public class EvaluationSetTests
     [Fact]
     public void Every_language_and_outcome_is_in_the_set()
     {
-        var cases = Load();
+        var cases = EvaluationSet.Load();
 
         Assert.Equal(["de", "es", "fr", "nl", "other", "pt"], cases.Select(c => c.Language).Distinct().Order(StringComparer.Ordinal));
         Assert.All(Outcomes, outcome => Assert.Contains(cases, c => c.Expected == outcome));
@@ -49,17 +47,7 @@ public class EvaluationSetTests
     }
 
     private List<(EvaluationCase Case, MatchOutcome Actual)> Run() =>
-        [.. Load().Select(c => (c, _engine.Decide(c.Provided, c.OnRecord).Outcome))];
-
-    private static List<EvaluationCase> Load()
-    {
-        var path = Path.Join(AppContext.BaseDirectory, "Evaluation", "evaluation-set.csv");
-        return [.. File.ReadLines(path, Encoding.UTF8)
-            .Skip(1)
-            .Where(line => line.Length > 0)
-            .Select(line => line.Split(';'))
-            .Select(f => new EvaluationCase(f[0], f[1], f[2], f[3], Enum.Parse<MatchOutcome>(f[4])))];
-    }
+        [.. EvaluationSet.Load().Select(c => (c, _engine.Decide(c.Provided, c.OnRecord).Outcome))];
 
     private static string Report(List<(EvaluationCase Case, MatchOutcome Actual)> results)
     {
